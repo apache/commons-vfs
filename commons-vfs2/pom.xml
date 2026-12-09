@@ -112,11 +112,6 @@
     </dependency>
     <dependency>
       <groupId>org.apache.logging.log4j</groupId>
-      <artifactId>log4j-slf4j-impl</artifactId>
-      <scope>test</scope>
-    </dependency>
-    <dependency>
-      <groupId>org.apache.logging.log4j</groupId>
       <artifactId>log4j-core</artifactId>
       <scope>test</scope>
     </dependency>
@@ -362,7 +357,7 @@
             <configuration>
               <excludes>
                 <exclude>**/HdfsFileProviderTest.java</exclude>
-                <exclude>**/HdfsFileProviderTestCase.java</exclude>
+                <exclude>**/HdfsFileProviderConfigTest.java</exclude>
                 <!-- *Tests.java files are test implementations designed to be run via test suites -->
                 <exclude>**/*Tests.java</exclude>
               </excludes>

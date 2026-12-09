@@ -21,7 +21,7 @@
   <parent>
     <groupId>org.apache.commons</groupId>
     <artifactId>commons-parent</artifactId>
-    <version>105</version>
+    <version>108</version>
   </parent>
   <modelVersion>4.0.0</modelVersion>
   <artifactId>commons-vfs2-project</artifactId>
@@ -90,10 +90,10 @@
     <dependency.locations.enabled>false</dependency.locations.enabled>
     <!-- hadoop.version version 3.5.0 requires Java 17: https://central.sonatype.com/artifact/org.apache.hadoop/hadoop-main/3.5.0 -->
     <hadoop.version>3.4.3</hadoop.version>
-    <httpcore5.version>5.4.4</httpcore5.version>
-    <httpclient5.version>5.6.4</httpclient5.version>
+    <httpcore5.version>5.5</httpcore5.version>
+    <httpclient5.version>5.6.5</httpclient5.version>
     <jackrabbit1.version>1.6.5</jackrabbit1.version>
-    <mina.sshd.version>3.0.0-M6</mina.sshd.version>
+    <mina.sshd.version>3.0.0-M7</mina.sshd.version>
     <!-- Don't use jackrabbit2 2.21.x, it's labeled "unstable". -->
     <!-- 2.22.0 requires Java 11. -->
     <jackrabbit2.version>2.20.18</jackrabbit2.version>
@@ -363,7 +363,7 @@
       <dependency>
         <groupId>org.apache.commons</groupId>
         <artifactId>commons-secure-xml</artifactId>
-        <version>1.1.0</version>
+        <version>1.1.1</version>
       </dependency>
       <dependency>
         <groupId>commons-logging</groupId>
@@ -394,11 +394,6 @@
         <groupId>org.apache.httpcomponents</groupId>
         <artifactId>httpclient</artifactId>
         <version>4.5.14</version>
-      </dependency>
-      <dependency>
-        <groupId>org.apache.httpcomponents.core5</groupId>
-        <artifactId>httpcore5</artifactId>
-        <version>${httpcore5.version}</version>
       </dependency>
       <dependency>
         <groupId>org.apache.httpcomponents.client5</groupId>
@@ -433,7 +428,7 @@
       <dependency>
         <groupId>org.apache.commons</groupId>
         <artifactId>commons-lang3</artifactId>
-        <version>3.21.0</version>
+        <version>3.22.0</version>
       </dependency>
       <!-- HDFS -->
       <dependency>
@@ -503,7 +498,7 @@
       <dependency>
         <groupId>org.apache.mina</groupId>
         <artifactId>mina-core</artifactId>
-        <version>2.2.9</version>
+        <version>2.2.10</version>
       </dependency>
       <dependency>
         <groupId>commons-io</groupId>
@@ -550,6 +545,14 @@
         <version>${log4j2.version}</version>
         <scope>import</scope>
         <type>pom</type>
+      </dependency>
+      <!-- Import after the logging BOMs so their SLF4J and Log4j versions take precedence. -->
+      <dependency>
+        <groupId>org.apache.httpcomponents.core5</groupId>
+        <artifactId>httpcore5-bom</artifactId>
+        <version>${httpcore5.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
       </dependency>
       <!-- HDFS test dependencies -->
       <dependency>
@@ -649,6 +652,24 @@
       </build>
     </profile>
     <profile>
+      <id>java28</id>
+      <activation>
+        <jdk>[28,)</jdk>
+      </activation>
+      <build>
+        <plugins>
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <configuration>
+              <!-- For Mockito/Objenesis on Java 28 and later. -->
+              <argLine>@{argLine} --add-opens java.base/java.lang=ALL-UNNAMED -Djdk.reflect.allowNonSerializableConstruction=true</argLine>
+            </configuration>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
       <id>java8</id>
       <activation>
         <jdk>1.8</jdk>
@@ -668,7 +689,7 @@
     <profile>
       <id>alpha-beta</id>
       <properties>
-        <httpcore5.version>5.5-beta2</httpcore5.version>
+        <httpcore5.version>5.5</httpcore5.version>
         <httpclient5.version>5.7-alpha1</httpclient5.version>
       </properties>
     </profile>
