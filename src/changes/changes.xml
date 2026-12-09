@@ -74,6 +74,8 @@ The <action> type attribute can be add,update,fix,remove.
       <action type="fix" dev="ggregory" due-to="Naveed Khan, Gary Gregory">Replace the shared vfs_cache temp dir in DefaultFileReplicator (#775).</action>
       <action type="fix" dev="ggregory" due-to="Naveed Khan, Gary Gregory">Fix FtpProviderUserDirTest on Java 8 on Ubuntu (#779).</action>
       <action type="fix" dev="ggregory" due-to="Naveed Khan, Gary Gregory">Fix UrlFileObject when Java 8's KeepAliveStream reuse causes IOException: Stream closed.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Fix HTTP random reads when range requests are ignored.</action>
+      <action type="fix" dev="ggregory" due-to="Gary Gregory">Fix Mockito/Objenesis test failures on Java 28 and later by enabling jdk.reflect.allowNonSerializableConstruction in a Maven profile.</action>
       <!-- ADD -->
       <action type="add" dev="ggregory" due-to="Gary Gregory">Add org.apache.commons.vfs2.provider.ftp.FTPClientWrapper.sendOptions(String, String).</action>
       <action type="add" dev="ggregory" due-to="Gary Gregory">Add FtpFileSystemConfigBuilder.getControlEncodingCharset(FileSystemOptions) and deprecate getControlEncoding(FileSystemOptions).</action>
@@ -83,16 +85,16 @@ The <action> type attribute can be add,update,fix,remove.
       <action type="add" dev="ggregory" due-to="Gary Gregory">Add FileObject.close(FileObject).</action>
       <action type="add" dev="ggregory" due-to="Michael Hausegger">Add tests to SizeFileFilterTest and URIUtilsTest #743.</action>
       <!-- UPDATE -->
-      <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.apache.commons:commons-parent from 81 to 105 #715, #721, #742.</action>
+      <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.apache.commons:commons-parent from 81 to 108 #715, #721, #742.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.apache.ftpserver:ftpserver-core from 1.2.0 to 1.2.1.</action>
-      <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.apache.mina:mina-core from 2.1.10 to 2.2.9 (#745, #772, #777).</action>
-      <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.apache.httpcomponents.client5:httpclient5 from 5.4.1 to 5.6.4 #658, #667, #684, #690, #726.</action>
-      <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.apache.httpcomponents.core5:httpcore5 from 5.3.3 to 5.4.4 #673, #719, #722, #769, #788.</action>
+      <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.apache.mina:mina-core from 2.1.10 to 2.2.10 (#745, #772, #777, #809).</action>
+      <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.apache.httpcomponents.client5:httpclient5 from 5.4.1 to 5.6.5 #658, #667, #684, #690, #726, #080.</action>
+      <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.apache.httpcomponents.core5:httpcore5 from 5.3.3 to 5.5 #673, #719, #722, #769, #788.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.slf4j:slf4j-*) from 2.0.16 to 2.0.20, use the BOM POM org.slf4j:slf4j-bom (#671, #770, #778).</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump commons-io:commons-io from 2.18.0 to 2.22.0.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.apache.commons:commons-collections4 from 4.5.0-M3 to 4.6.0.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.apache.logging.log4j:log4j-bom from 2.24.3 to 2.26.1 #694, #725, #749.</action>
-      <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.apache.commons:commons-lang3 from 3.17.0 to 3.21.0 #699.</action>
+      <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.apache.commons:commons-lang3 from 3.17.0 to 3.22.0 #699.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.apache.jackrabbit:jackrabbit-standalone-components from 2.20.16 to 2.20.18.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump commons-codec:commons-codec from 1.18.0 to 1.23.0.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump org.apache.commons:commons-compress from 1.27.1 to 1.28.0.</action>
@@ -101,7 +103,7 @@ The <action> type attribute can be add,update,fix,remove.
       <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump hadoop.version from 3.4.1 to 3.4.3 #717, #756, still doesn't work on Java 23 and up (https://issues.apache.org/jira/browse/HADOOP-19486).</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory">Bump commons-logging:commons-logging from 1.3.5 to 1.4.0.</action>
       <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">Bump org.apache.ant:ant from 1.10.15 to 1.10.18 #760.</action>
-      <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">[test] Bump mina.sshd.version from 3.0.0-M3 to 3.0.0-M6 (#768, #776).</action>
+      <action type="update" dev="ggregory" due-to="Gary Gregory, Dependabot">[test] Bump mina.sshd.version from 3.0.0-M3 to 3.0.0-M7 (#768, #776, #807).</action>
     </release>
     <release version="2.10.0" date="2025-02-01" description="This is a feature and maintenance release. Java 8 or later is required.">
       <!-- FIX -->
