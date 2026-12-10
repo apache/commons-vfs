@@ -102,6 +102,18 @@ public class TarFileSystem extends AbstractFileSystem {
         return new TarFileObject(name, null, this, false);
     }
 
+    private static void closeOnFailure(final InputStream stream, final Throwable failure) {
+        if (stream != null) {
+            try {
+                stream.close();
+            } catch (final IOException | RuntimeException | Error closeException) {
+                if (closeException != failure) {
+                    failure.addSuppressed(closeException);
+                }
+            }
+        }
+    }
+
     /**
      * Creates a new TarArchiveInputStream.
      *
@@ -110,18 +122,38 @@ public class TarFileSystem extends AbstractFileSystem {
      * @throws FileSystemException if a file system error occurs.
      */
     protected TarArchiveInputStream createTarFile(final File file) throws FileSystemException {
+        InputStream streamToClose = null;
         try {
+            final InputStream inputStream = openInputStream(file);
+            streamToClose = inputStream;
+            final InputStream tarInputStream;
             if ("tgz".equalsIgnoreCase(getRootName().getScheme())) {
-                return new TarArchiveInputStream(new GZIPInputStream(Files.newInputStream(file.toPath())));
+                tarInputStream = new GZIPInputStream(inputStream);
+            } else if ("tbz2".equalsIgnoreCase(getRootName().getScheme())) {
+                tarInputStream = Bzip2FileObject.wrapInputStream(file.getAbsolutePath(), inputStream);
+            } else {
+                tarInputStream = inputStream;
             }
-            if ("tbz2".equalsIgnoreCase(getRootName().getScheme())) {
-                return new TarArchiveInputStream(
-                    Bzip2FileObject.wrapInputStream(file.getAbsolutePath(), Files.newInputStream(file.toPath())));
-            }
-            return new TarArchiveInputStream(Files.newInputStream(file.toPath()));
+            streamToClose = tarInputStream;
+            return new TarArchiveInputStream(tarInputStream);
         } catch (final IOException ioe) {
+            closeOnFailure(streamToClose, ioe);
             throw new FileSystemException("vfs.provider.tar/open-tar-file.error", file, ioe);
+        } catch (final RuntimeException | Error e) {
+            closeOnFailure(streamToClose, e);
+            throw e;
         }
+    }
+
+    /**
+     * Opens the underlying file input stream for {@link #createTarFile(File)}.
+     *
+     * @param file The file to open.
+     * @return A new input stream for the file.
+     * @throws IOException if an I/O error occurs.
+     */
+    InputStream openInputStream(final File file) throws IOException {
+        return Files.newInputStream(file.toPath());
     }
 
     /**
