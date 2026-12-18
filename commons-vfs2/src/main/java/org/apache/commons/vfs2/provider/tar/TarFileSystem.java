@@ -110,16 +110,25 @@ public class TarFileSystem extends AbstractFileSystem {
      * @throws FileSystemException if a file system error occurs.
      */
     protected TarArchiveInputStream createTarFile(final File file) throws FileSystemException {
+        InputStream in = null;
         try {
+            in = Files.newInputStream(file.toPath());
             if ("tgz".equalsIgnoreCase(getRootName().getScheme())) {
-                return new TarArchiveInputStream(new GZIPInputStream(Files.newInputStream(file.toPath())));
+                return new TarArchiveInputStream(new GZIPInputStream(in));
             }
             if ("tbz2".equalsIgnoreCase(getRootName().getScheme())) {
                 return new TarArchiveInputStream(
-                    Bzip2FileObject.wrapInputStream(file.getAbsolutePath(), Files.newInputStream(file.toPath())));
+                    Bzip2FileObject.wrapInputStream(file.getAbsolutePath(), in));
             }
-            return new TarArchiveInputStream(Files.newInputStream(file.toPath()));
+            return new TarArchiveInputStream(in);
         } catch (final IOException ioe) {
+            if (in != null) {
+                try {
+                    in.close();
+                } catch (final IOException suppressed) {
+                    ioe.addSuppressed(suppressed);
+                }
+            }
             throw new FileSystemException("vfs.provider.tar/open-tar-file.error", file, ioe);
         }
     }
@@ -285,3 +294,4 @@ public class TarFileSystem extends AbstractFileSystem {
         }
     }
 }
+
