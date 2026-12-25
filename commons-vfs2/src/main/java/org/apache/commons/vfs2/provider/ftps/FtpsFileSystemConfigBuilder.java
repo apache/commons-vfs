@@ -16,6 +16,8 @@
  */
 package org.apache.commons.vfs2.provider.ftps;
 
+import java.util.Locale;
+
 import javax.net.ssl.KeyManager;
 import javax.net.ssl.TrustManager;
 
@@ -85,7 +87,7 @@ public final class FtpsFileSystemConfigBuilder extends FtpFileSystemConfigBuilde
      */
     @Deprecated
     public String getFtpsType(final FileSystemOptions opts) {
-        return getFtpsMode(opts).name().toLowerCase();
+        return getFtpsMode(opts).name().toLowerCase(Locale.ROOT);
     }
 
     /**
@@ -169,7 +171,7 @@ public final class FtpsFileSystemConfigBuilder extends FtpFileSystemConfigBuilde
     public void setFtpsType(final FileSystemOptions opts, final String ftpsType) {
         final FtpsMode mode;
         if (ftpsType != null) {
-            mode = FtpsMode.valueOf(ftpsType.toUpperCase());
+            mode = FtpsMode.valueOf(ftpsType.toUpperCase(Locale.ROOT));
         } else {
             mode = null;
         }
