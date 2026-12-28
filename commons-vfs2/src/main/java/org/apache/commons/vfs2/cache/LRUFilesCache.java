@@ -16,17 +16,12 @@
  */
 package org.apache.commons.vfs2.cache;
 
+import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
-import java.util.concurrent.locks.ReadWriteLock;
-import java.util.concurrent.locks.ReentrantReadWriteLock;
 
 import org.apache.commons.collections4.map.AbstractLinkedMap;
 import org.apache.commons.collections4.map.LRUMap;
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.lang3.concurrent.locks.LockingVisitors;
-import org.apache.commons.lang3.concurrent.locks.LockingVisitors.ReadWriteLockVisitor;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.commons.vfs2.FileName;
@@ -95,12 +90,11 @@ public class LRUFilesCache extends AbstractFilesCache {
     /** The logger to use. */
     private static final Log log = LogFactory.getLog(LRUFilesCache.class);
 
-    /** The FileSystem cache */
-    private final ConcurrentMap<FileSystem, Map<FileName, FileObject>> fileSystemCache = new ConcurrentHashMap<>();
+    /** Guard both the map and its LRU maps with this instance's monitor. Even a lookup changes the access order. */
+    private final Map<FileSystem, Map<FileName, FileObject>> fileSystemCache = new HashMap<>();
 
     /** The size of the cache */
     private final int lruSize;
-    private final ReadWriteLock rwLock = new ReentrantReadWriteLock();
 
     /**
      * Constructs a new instance. Uses an LRU size of 100 per file system.
@@ -119,30 +113,35 @@ public class LRUFilesCache extends AbstractFilesCache {
     }
 
     @Override
-    public void clear(final FileSystem filesystem) {
-        createLockingVisitors(filesystem).acceptReadLocked(m -> {
-            m.clear();
-            fileSystemCache.remove(filesystem);
-        });
+    public synchronized void clear(final FileSystem filesystem) {
+        final Map<FileName, FileObject> files = fileSystemCache.remove(filesystem);
+        if (files != null) {
+            files.clear();
+        }
     }
 
     @Override
-    public void close() {
+    public synchronized void close() {
         super.close();
         fileSystemCache.clear();
     }
 
-    private ReadWriteLockVisitor<Map<FileName, FileObject>> createLockingVisitors(final FileObject file) {
-        return createLockingVisitors(file.getFileSystem());
-    }
-
-    private ReadWriteLockVisitor<Map<FileName, FileObject>> createLockingVisitors(final FileSystem filesystem) {
-        return LockingVisitors.create(getOrCreateFilesystemCache(filesystem), rwLock);
-    }
-
     @Override
-    public FileObject getFile(final FileSystem filesystem, final FileName name) {
-        return createLockingVisitors(filesystem).applyReadLocked(m -> m.get(name));
+    public synchronized FileObject getFile(final FileSystem filesystem, final FileName name) {
+        final Map<FileName, FileObject> files = fileSystemCache.get(filesystem);
+        return files == null ? null : files.get(name);
+    }
+
+    /**
+     * Gets the map for an insertion. Register a subclass-supplied map without replacing an existing backing map with its decorator.
+     *
+     * @param fileSystem The file system.
+     * @return The map to update.
+     */
+    private Map<FileName, FileObject> getFilesForWrite(final FileSystem fileSystem) {
+        final Map<FileName, FileObject> files = getOrCreateFilesystemCache(fileSystem);
+        fileSystemCache.putIfAbsent(fileSystem, files);
+        return files;
     }
 
     /**
@@ -151,28 +150,29 @@ public class LRUFilesCache extends AbstractFilesCache {
      * @param fileSystem The key.
      * @return An existing or new Map.
      */
-    protected Map<FileName, FileObject> getOrCreateFilesystemCache(final FileSystem fileSystem) {
+    protected synchronized Map<FileName, FileObject> getOrCreateFilesystemCache(final FileSystem fileSystem) {
         return fileSystemCache.computeIfAbsent(fileSystem, k -> new MyLRUMap(k, lruSize));
     }
 
     @Override
-    public void putFile(final FileObject file) {
-        createLockingVisitors(file).acceptWriteLocked(m -> m.put(file.getName(), file));
+    public synchronized void putFile(final FileObject file) {
+        getFilesForWrite(file.getFileSystem()).put(file.getName(), file);
     }
 
     @Override
-    public boolean putFileIfAbsent(final FileObject file) {
-        return createLockingVisitors(file).applyWriteLocked(m -> m.putIfAbsent(file.getName(), file) == null);
+    public synchronized boolean putFileIfAbsent(final FileObject file) {
+        return getFilesForWrite(file.getFileSystem()).putIfAbsent(file.getName(), file) == null;
     }
 
     @Override
-    public void removeFile(final FileSystem filesystem, final FileName name) {
-        createLockingVisitors(filesystem).acceptWriteLocked(m -> {
-            m.remove(name);
-            if (m.isEmpty()) {
+    public synchronized void removeFile(final FileSystem filesystem, final FileName name) {
+        final Map<FileName, FileObject> files = fileSystemCache.get(filesystem);
+        if (files != null) {
+            files.remove(name);
+            if (files.isEmpty()) {
                 fileSystemCache.remove(filesystem);
             }
-        });
+        }
     }
 
     @Override
